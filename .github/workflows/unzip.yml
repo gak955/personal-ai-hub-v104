@@ -1,0 +1,41 @@
+name: Unzip Project
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Unzip project file
+        run: |
+          ZIP=$(ls *.zip | head -n 1)
+          if [ -z "$ZIP" ]; then echo "No zip file found"; exit 1; fi
+          echo "Unzipping $ZIP"
+          rm -rf extracted
+          mkdir extracted
+          unzip -o "$ZIP" -d extracted
+          if [ "$(find extracted -mindepth 1 -maxdepth 1 | wc -l)" = "1" ] && [ -d "$(find extracted -mindepth 1 -maxdepth 1)" ]; then
+            TOP=$(find extracted -mindepth 1 -maxdepth 1)
+            shopt -s dotglob
+            cp -a "$TOP"/. .
+          else
+            shopt -s dotglob
+            cp -a extracted/. .
+          fi
+          rm -rf extracted "$ZIP"
+          ls -la
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "Extract project ZIP"
+          git push
