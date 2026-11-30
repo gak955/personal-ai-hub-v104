@@ -12,8 +12,6 @@ jobs:
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PUSH_TOKEN }}
 
       - name: Unzip project file
         run: |
@@ -32,6 +30,7 @@ jobs:
             cp -a extracted/. .
           fi
           rm -rf extracted "$ZIP"
+          rm -f .github/workflows/build-apk.yml
           ls -la
 
       - name: Commit extracted files
