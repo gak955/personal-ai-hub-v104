@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AI API Hub v1.0.4: Android auto-backup is disabled (allowBackup=false
+     in the manifest). These rules are defence-in-depth: if backup is ever
+     re-enabled, app data, databases (IndexedDB/WebView storage) and
+     shared preferences must never be backed up, because they may hold
+     encrypted API credentials and chat history. -->
+<full-backup-content>
+    <exclude domain="file" path="." />
+    <exclude domain="database" path="." />
+    <exclude domain="sharedpref" path="." />
+    <exclude domain="root" path="." />
+</full-backup-content>
